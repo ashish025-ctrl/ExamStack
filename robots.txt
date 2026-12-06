@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ashish025-ctrl.github.io/ExamStack/sitemap.xml

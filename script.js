@@ -7,8 +7,93 @@
 // Example: 'https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/export?format=csv'
 const DEFAULT_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQEulhkLHdkShGtDpRQ05EujWSmJ7-YeBL6Yn4L19GMd_ymVrdrHsgAr7S98tllDQNn5wpNvZEXd5iC/pub?output=csv';
 
+// Optional: Add your Amazon Associates Store ID (e.g., 'examstack-21') to earn commission on book links
+const AMAZON_AFFILIATE_TAG = '';
+
+const recommendedResources = [
+  {
+    id: 'res-1',
+    category: 'ssc',
+    tag: 'SSC CGL / CHSL',
+    title: 'Lucent General Knowledge + SSC PYQ Chapterwise Solved Papers',
+    desc: 'Essential static GK + Maths/Reasoning previous year solved sets trusted by SSC toppers.',
+    priceLabel: 'Best Seller',
+    url: 'https://www.amazon.in/s?k=SSC+CGL+CHSL+PYQ+Lucent+GK+books',
+    cta: 'Check on Amazon →'
+  },
+  {
+    id: 'res-2',
+    category: 'bank',
+    tag: 'Banking / RBI',
+    title: 'Quantitative Aptitude & Data Interpretation for IBPS PO / SBI / RBI',
+    desc: 'Topic-wise Banking Prelims + Mains DI, Puzzles & Banking Awareness preparation books.',
+    priceLabel: 'Top Rated',
+    url: 'https://www.amazon.in/s?k=IBPS+PO+SBI+PO+RBI+Grade+preparation+books',
+    cta: 'Check on Amazon →'
+  },
+  {
+    id: 'res-3',
+    category: 'railway',
+    tag: 'Railway / Apprentice',
+    title: 'RRB NTPC, ALP & Technician CBT Science + General Awareness Guide',
+    desc: 'Complete NCERT-based General Science, Trade Theory & Railway PYQ practice sets.',
+    priceLabel: 'Popular',
+    url: 'https://www.amazon.in/s?k=RRB+NTPC+ALP+Science+preparation+books',
+    cta: 'Check on Amazon →'
+  },
+  {
+    id: 'res-4',
+    category: 'railway',
+    tag: 'UPSC / NDA / CDS',
+    title: 'UPSC NDA, CDS & Indian Polity (M. Laxmikanth) Pathfinder Series',
+    desc: 'Complete coverage of GS, Mathematics, English & SSB Interview preparation.',
+    priceLabel: 'Recommended',
+    url: 'https://www.amazon.in/s?k=UPSC+NDA+CDS+Laxmikanth+Pathfinder+books',
+    cta: 'Check on Amazon →'
+  },
+  {
+    id: 'res-5',
+    category: 'mock',
+    tag: 'Online Test Series',
+    title: 'All-in-One Govt Exam Pass — Mock Tests (SSC, Bank, Railway, State)',
+    desc: 'Practice full-length CBT mock tests with real-time All-India rank and detailed solutions.',
+    priceLabel: 'High Value',
+    url: 'https://testbook.com/',
+    cta: 'Explore Test Series →'
+  },
+  {
+    id: 'res-6',
+    category: 'mock',
+    tag: 'ExamStack Notes',
+    title: 'Monthly Current Affairs & Computer Awareness Digest (PDF)',
+    desc: 'Curated exam-oriented monthly PDF capsules for Bank, SSC & State PSC mains.',
+    priceLabel: 'Partner / Digital',
+    url: '#guides',
+    cta: 'View Study Guides →'
+  }
+];
+
 // 1. Built-in Fallback Data (December 2026) — Used when no Sheet URL is set or offline
 const fallbackJobsData = [
+  {
+    id: 32,
+    title: 'IOCL Panipat Refinery Apprentice 2026 (Advt. PR/P/Apprentice/61)',
+    organization: 'Indian Oil Corporation Limited (IOCL)',
+    category: 'ssc',
+    vacancies: 324,
+    lastDate: '2026-12-20',
+    postedDate: '2026-12-04',
+    examDate: 'Merit Based (DV: Jan 11-14, 2027)',
+    ageLimit: '18-24 years (as on Nov 30, 2026)',
+    qualification: '10th + ITI / 12th / Diploma / B.Sc / B.A / B.Com (varies by trade)',
+    fee: 'All Categories: Rs. 0 (No Fee)',
+    selectionProcess: 'Merit Based -> Document Verification -> Medical',
+    applyLink: 'https://www.iocl.com/apprenticeships',
+    notificationLink: 'https://www.iocl.com/apprenticeships',
+    type: 'job',
+    isNew: true,
+    status: 'active'
+  },
   {
     id: 1,
     title: 'RBI Grade A Officers 2026 (Advt. RBISB/BA/03/2026-27)',
@@ -1106,6 +1191,81 @@ const updateDynamicStats = () => {
   });
 };
 
+let currentResourceCategory = 'all';
+
+const buildAffiliateUrl = (rawUrl) => {
+  if (!AMAZON_AFFILIATE_TAG || !rawUrl.includes('amazon.in')) return rawUrl;
+  const sep = rawUrl.includes('?') ? '&' : '?';
+  return `${rawUrl}${sep}tag=${encodeURIComponent(AMAZON_AFFILIATE_TAG)}`;
+};
+
+const renderResources = () => {
+  const grid = document.getElementById('resources-grid');
+  if (!grid) return;
+
+  const list = currentResourceCategory === 'all'
+    ? recommendedResources
+    : recommendedResources.filter(r => r.category === currentResourceCategory);
+
+  grid.innerHTML = list.map(item => {
+    const finalUrl = buildAffiliateUrl(item.url);
+    const isExternal = finalUrl.startsWith('http');
+    const targetAttr = isExternal ? 'target="_blank" rel="noopener noreferrer sponsored"' : '';
+    return `
+      <div class="resource-card fade-in">
+        <div>
+          <div class="resource-top">
+            <span class="resource-tag">${item.tag}</span>
+            <span class="resource-price">${item.priceLabel}</span>
+          </div>
+          <h3 style="margin-top:0.6rem;">${item.title}</h3>
+          <p style="margin-top:0.4rem;">${item.desc}</p>
+        </div>
+        <a href="${finalUrl}" ${targetAttr} class="btn-secondary" style="text-align:center;">${item.cta}</a>
+      </div>
+    `;
+  }).join('');
+};
+
+const injectJobPostingSchema = () => {
+  const existing = document.getElementById('examstack-job-schema');
+  if (existing) existing.remove();
+
+  const activeJobs = jobsData.filter(j => j.type === 'job').slice(0, 12);
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Latest Government Job Notifications — ExamStack',
+    itemListElement: activeJobs.map((job, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: {
+        '@type': 'JobPosting',
+        title: job.title,
+        description: `${job.organization} — Qualification: ${job.qualification}. Age: ${job.ageLimit}.`,
+        datePosted: isIsoDate(job.postedDate) ? job.postedDate : '2026-12-01',
+        validThrough: isIsoDate(job.lastDate) ? `${job.lastDate}T23:59:59+05:30` : '2026-12-31T23:59:59+05:30',
+        employmentType: 'FULL_TIME',
+        hiringOrganization: {
+          '@type': 'Organization',
+          name: job.organization,
+          sameAs: job.applyLink
+        },
+        jobLocation: {
+          '@type': 'Place',
+          address: { '@type': 'PostalAddress', addressCountry: 'IN' }
+        }
+      }
+    }))
+  };
+
+  const scriptEl = document.createElement('script');
+  scriptEl.id = 'examstack-job-schema';
+  scriptEl.type = 'application/ld+json';
+  scriptEl.textContent = JSON.stringify(schema);
+  document.head.appendChild(scriptEl);
+};
+
 const refreshAllUI = () => {
   updateDynamicStats();
   updateSavedCountUI();
@@ -1115,6 +1275,8 @@ const refreshAllUI = () => {
   renderAnswerKeys();
   renderTimeline();
   renderTickerAndNotifications();
+  renderResources();
+  injectJobPostingSchema();
   updateGlobalSearchBanner();
   initScrollAnimations();
 };
@@ -1569,9 +1731,13 @@ const openImageTool = (mode) => {
 // ==========================================================================
 const openPolicyModal = (policyKey) => {
   const contentMap = {
+    about: {
+      title: 'ℹ️ About ExamStack',
+      body: `<p><strong>ExamStack</strong> is a modern, fast, aspirant-first portal tracking Central and State Government job notifications, exam results, admit cards, and answer keys across SSC, Banking, Railways, Defence, Teaching, and State PSCs.</p><p style="margin-top:0.75rem;">Contact us at <strong>contact@examstack.com</strong> for corrections, feedback, or official partnerships.</p>`
+    },
     privacy: {
       title: '🔒 Privacy Policy — ExamStack',
-      body: `<p>ExamStack respects your privacy. We do not collect personal identity documents or sensitive login credentials. Bookmarks, theme preferences, and optional Google Sheet configuration are stored strictly locally in your browser's <code>localStorage</code>.</p><p style="margin-top:0.75rem;">External application and notification links redirect directly to official Government of India recruitment portals (e.g., ssc.gov.in, upsc.gov.in, ibps.in, rbi.org.in).</p>`
+      body: `<p>ExamStack respects your privacy. We do not collect personal identity documents or sensitive login credentials. Bookmarks, theme preferences, and optional Google Sheet configuration are stored strictly locally in your browser's <code>localStorage</code>.</p><p style="margin-top:0.75rem;">When advertising partners (such as Google AdSense) or affiliate links (such as Amazon Associates) are active, third-party cookies may be used according to their respective privacy policies. External application links redirect directly to official Government of India portals.</p>`
     },
     terms: {
       title: '📜 Terms of Service — ExamStack',
@@ -1579,7 +1745,7 @@ const openPolicyModal = (policyKey) => {
     },
     disclaimer: {
       title: '⚠️ Disclaimer — ExamStack',
-      body: `<p><strong>ExamStack is NOT an official government website</strong> and is not affiliated with UPSC, SSC, IBPS, RRB, or any State Government commission. All trademarks, logos, and official PDF portals belong to their respective government authorities.</p>`
+      body: `<p><strong>ExamStack is NOT an official government website</strong> and is not affiliated with UPSC, SSC, IBPS, RRB, or any State Government commission. All trademarks, logos, and official PDF portals belong to their respective government authorities. Affiliate book/test links may earn a small commission at zero extra cost to users.</p>`
     }
   };
   const info = contentMap[policyKey];
@@ -1590,6 +1756,22 @@ const openPolicyModal = (policyKey) => {
       <button class="modal-close" onclick="this.closest('.job-modal-overlay').remove()">&times;</button>
       <h2 class="modal-title">${info.title}</h2>
       <div class="tool-result-box">${info.body}</div>
+    </div>
+  `);
+};
+
+const openAdvertiseModal = () => {
+  createModalOverlay(`
+    <div class="job-modal tool-modal">
+      <button class="modal-close" onclick="this.closest('.job-modal-overlay').remove()">&times;</button>
+      <h2 class="modal-title">📢 Monetization & Sponsorship Setup — ExamStack</h2>
+      <p class="modal-org">4 ways ExamStack generates income while staying fast & helpful for aspirants:</p>
+      <div class="tool-result-box">
+        <p><strong>1. Affiliate Books & Test Series (Active Today):</strong> Join <em>Amazon Associates</em> (affiliate-program.amazon.in) and set your Store ID in <code>AMAZON_AFFILIATE_TAG</code> inside <code>script.js</code>. Every book click automatically carries your tracking tag.</p>
+        <p style="margin-top:0.65rem;"><strong>2. Google AdSense (Custom Domain):</strong> Connect a custom domain (e.g., <code>examstack.in</code>) to your GitHub Pages repo, submit <code>sitemap.xml</code> in Google Search Console, and paste your AdSense script inside <code>index.html</code> (<code>ADSENSE</code> comment) &amp; the two banner slots.</p>
+        <p style="margin-top:0.65rem;"><strong>3. Direct Coaching Sponsors:</strong> Local institutes, YouTube channels, or ed-tech brands can sponsor the top/bottom banners via <strong>contact@examstack.com</strong>.</p>
+        <p style="margin-top:0.65rem;"><strong>4. Digital Notes / Mock Packs:</strong> Add a Razorpay Payment Link in the Recommended Resources cards to sell PDF study notes directly via UPI.</p>
+      </div>
     </div>
   `);
 };
@@ -1779,6 +1961,20 @@ const setupEventListeners = () => {
 
   document.querySelectorAll('[data-policy]').forEach(btn => {
     btn.addEventListener('click', () => openPolicyModal(btn.getAttribute('data-policy')));
+  });
+
+  document.querySelectorAll('.resource-tab').forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      document.querySelectorAll('.resource-tab').forEach(t => t.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      currentResourceCategory = e.currentTarget.getAttribute('data-resource-cat');
+      renderResources();
+      initScrollAnimations();
+    });
+  });
+
+  document.querySelectorAll('.open-advertise-btn, #open-advertise-footer-btn').forEach(btn => {
+    btn.addEventListener('click', openAdvertiseModal);
   });
 
   document.getElementById('open-sheet-sync-btn')?.addEventListener('click', openSheetSyncModal);
