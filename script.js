@@ -7,8 +7,83 @@
 // Example: 'https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/export?format=csv'
 const DEFAULT_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQEulhkLHdkShGtDpRQ05EujWSmJ7-YeBL6Yn4L19GMd_ymVrdrHsgAr7S98tllDQNn5wpNvZEXd5iC/pub?output=csv';
 
+// Optional: Add your Engineering Notes/PYQs Google Sheet tab CSV URL here so all visitors see live engineering notes:
+const DEFAULT_ENG_SHEET_CSV_URL = '';
+
 // Optional: Add your Amazon Associates Store ID (e.g., 'examstack-21') to earn commission on book links
 const AMAZON_AFFILIATE_TAG = '';
+
+const fallbackEngineeringData = [
+  {
+    id: 1,
+    title: 'DBMS Complete Handwritten Notes & SQL Cheat Sheet',
+    subject: 'Database Management Systems',
+    branch: 'cse',
+    resourceType: 'Notes',
+    semesterOrExam: 'B.Tech / GATE / IBPS SO IT',
+    description: 'ER diagrams, Normalization (1NF-BCNF), Transactions, ACID properties, Indexing & B+ Trees, and top SQL interview queries.',
+    link: 'https://drive.google.com/',
+    isNew: true
+  },
+  {
+    id: 2,
+    title: 'Operating Systems (OS) & Computer Networks (CN) Revision Pack',
+    subject: 'OS & Networking',
+    branch: 'cse',
+    resourceType: 'Notes',
+    semesterOrExam: 'GATE / IBPS SO IT / Placement',
+    description: 'Process scheduling, Deadlocks, Virtual Memory, Paging, OSI/TCP-IP layers, Subnetting & Routing protocols.',
+    link: 'https://drive.google.com/',
+    isNew: true
+  },
+  {
+    id: 3,
+    title: 'DSA Most Asked Coding Questions & Patterns Sheet',
+    subject: 'Data Structures & Algorithms',
+    branch: 'cse',
+    resourceType: 'PYQ',
+    semesterOrExam: 'Placements / Tech Interviews',
+    description: 'Arrays, Linked Lists, Trees, Graphs, Dynamic Programming & Sliding Window problems with time/space complexity notes.',
+    link: 'https://drive.google.com/',
+    isNew: true
+  },
+  {
+    id: 4,
+    title: 'GATE CSE / ECE / ME / EE Previous Year Papers (2015–2026)',
+    subject: 'All Core Engineering Branches',
+    branch: 'gate',
+    resourceType: 'PYQ',
+    semesterOrExam: 'GATE 2027 & PSU Exams',
+    description: 'Topic-wise & year-wise GATE solved question papers with official answer keys and formula handbook.',
+    link: 'https://gate2026.iitg.ac.in/',
+    isNew: true
+  },
+  {
+    id: 5,
+    title: 'SSC JE & RRB JE Technical Notes + PYQ Bank (CE / ME / EE)',
+    subject: 'Junior Engineer Technical Prep',
+    branch: 'je',
+    resourceType: 'PYQ',
+    semesterOrExam: 'SSC JE / RRB JE 2026-27',
+    description: 'Strength of Materials, Thermodynamics, Electrical Machines, Power Systems & Surveying solved PYQ sets.',
+    link: 'https://ssc.gov.in/',
+    isNew: false
+  },
+  {
+    id: 6,
+    title: 'B.Tech Semester Notes, Lab Manuals & University PYQs',
+    subject: 'Core Engineering Subjects',
+    branch: 'btech',
+    resourceType: 'Notes',
+    semesterOrExam: 'B.Tech All Semesters (1st–8th)',
+    description: 'Unit-wise clean semester notes, practical viva questions, and previous year university exam papers.',
+    link: 'https://drive.google.com/',
+    isNew: false
+  }
+];
+
+let engineeringData = [...fallbackEngineeringData];
+let currentEngBranch = 'all';
 
 const recommendedResources = [
   {
@@ -1102,8 +1177,16 @@ const updateGlobalSearchBanner = () => {
     return;
   }
 
-  const totalMatches = jobsData.filter(j => matchesSearchQuery(j, currentSearchQuery)).length;
-  textEl.textContent = `Showing ${totalMatches} total match(es) for "${currentSearchQuery}" across Jobs, Results, Admit Cards & Answer Keys.`;
+  const q = currentSearchQuery.toLowerCase();
+  const jobMatches = jobsData.filter(j => matchesSearchQuery(j, currentSearchQuery)).length;
+  const engMatches = engineeringData.filter(item =>
+    item.title.toLowerCase().includes(q) ||
+    item.subject.toLowerCase().includes(q) ||
+    item.semesterOrExam.toLowerCase().includes(q) ||
+    item.description.toLowerCase().includes(q)
+  ).length;
+  const totalMatches = jobMatches + engMatches;
+  textEl.textContent = `Showing ${totalMatches} total match(es) for "${currentSearchQuery}" across Jobs, Results, Admit Cards, Answer Keys & Engineering Stuff.`;
   banner.style.display = 'flex';
 };
 
@@ -1266,6 +1349,102 @@ const injectJobPostingSchema = () => {
   document.head.appendChild(scriptEl);
 };
 
+const renderEngineering = () => {
+  const grid = document.getElementById('engineering-grid');
+  if (!grid) return;
+
+  const q = currentSearchQuery.toLowerCase();
+  const list = engineeringData.filter(item => {
+    const matchBranch = currentEngBranch === 'all' || item.branch === currentEngBranch;
+    const matchQ = !q ||
+      item.title.toLowerCase().includes(q) ||
+      item.subject.toLowerCase().includes(q) ||
+      item.semesterOrExam.toLowerCase().includes(q) ||
+      item.description.toLowerCase().includes(q);
+    return matchBranch && matchQ;
+  });
+
+  if (list.length === 0) {
+    renderNoResults(grid, currentSearchQuery ? `No engineering notes/PYQs matching "${currentSearchQuery}".` : 'No engineering notes in this category yet.');
+    return;
+  }
+
+  const branchLabel = { cse: 'CSE / IT', gate: 'GATE & PSU', je: 'SSC / RRB JE', btech: 'B.Tech Notes' };
+
+  grid.innerHTML = list.map(item => `
+    <div class="eng-card fade-in">
+      <div>
+        <div class="eng-badges">
+          <span class="eng-branch-pill">${branchLabel[item.branch] || item.branch.toUpperCase()}</span>
+          <span class="eng-type-pill">${item.resourceType}</span>
+          ${item.isNew ? '<span class="card-badge badge-new">NEW</span>' : ''}
+        </div>
+        <h3>${item.title}</h3>
+        <div class="eng-meta">📘 ${item.subject} • 🎯 ${item.semesterOrExam}</div>
+        <p class="eng-desc">${item.description}</p>
+      </div>
+      <div class="eng-actions">
+        <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm">📄 Open ${item.resourceType}</a>
+        <button type="button" class="btn-secondary btn-share" onclick="shareEngineeringItem(${item.id})">📤 Share</button>
+      </div>
+    </div>
+  `).join('');
+};
+
+const shareEngineeringItem = async (itemId) => {
+  const item = engineeringData.find(e => e.id === itemId);
+  if (!item) return;
+  const pageUrl = `${window.location.href.split('#')[0]}#engineering`;
+  const text = `💻 *${item.title}*\n📘 ${item.subject} (${item.semesterOrExam})\n📄 Open ${item.resourceType}: ${item.link}\n\nMore Engineering Notes & PYQs on ExamStack: ${pageUrl}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: item.title, text, url: pageUrl }); return; } catch (_) {}
+  }
+  try { await navigator.clipboard.writeText(text); showToast('📋 Notes link copied! Opening WhatsApp...'); } catch (_) {}
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+};
+
+const mapCsvToEngineeringData = (csvText) => {
+  const rows = parseCSV(csvText);
+  if (rows.length < 2) return [];
+  const headers = rows[0].map(h => h.trim());
+  return rows.slice(1).map((cols, idx) => {
+    const obj = {};
+    headers.forEach((key, i) => { obj[key] = cols[i] !== undefined ? cols[i] : ''; });
+    return {
+      id: parseInt(obj.id, 10) || (idx + 1),
+      title: obj.title || 'Untitled Notes',
+      subject: obj.subject || 'Engineering',
+      branch: (obj.branch || 'cse').toLowerCase(),
+      resourceType: obj.resourceType || 'Notes',
+      semesterOrExam: obj.semesterOrExam || 'B.Tech / GATE',
+      description: obj.description || '',
+      link: obj.link || 'https://drive.google.com/',
+      isNew: String(obj.isNew).toLowerCase() === 'true' || obj.isNew === '1' || String(obj.isNew).toLowerCase() === 'yes'
+    };
+  }).filter(item => item.title && item.title !== 'Untitled Notes');
+};
+
+const syncEngineeringFromGoogleSheet = async (customUrl = null, silent = true) => {
+  const saved = localStorage.getItem('examstack-eng-sheet-csv-url');
+  const targetUrl = normalizeGoogleSheetCsvUrl(customUrl !== null ? customUrl : (saved || DEFAULT_ENG_SHEET_CSV_URL));
+  if (!targetUrl) return false;
+
+  try {
+    const res = await fetch(targetUrl, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const parsed = mapCsvToEngineeringData(await res.text());
+    if (parsed.length === 0) throw new Error('No valid engineering rows found in CSV');
+    engineeringData = parsed;
+    renderEngineering();
+    initScrollAnimations();
+    if (!silent) showToast(`✅ Synced ${parsed.length} engineering items!`);
+    return true;
+  } catch (err) {
+    if (!silent) showToast(`❌ Engineering sync failed: ${err.message}`);
+    return false;
+  }
+};
+
 const refreshAllUI = () => {
   updateDynamicStats();
   updateSavedCountUI();
@@ -1275,6 +1454,7 @@ const refreshAllUI = () => {
   renderAnswerKeys();
   renderTimeline();
   renderTickerAndNotifications();
+  renderEngineering();
   renderResources();
   injectJobPostingSchema();
   updateGlobalSearchBanner();
@@ -1776,61 +1956,91 @@ const openAdvertiseModal = () => {
   `);
 };
 
-const downloadCurrentDataAsCsv = () => {
-  const headers = ['id','title','organization','category','vacancies','lastDate','postedDate','examDate','ageLimit','qualification','fee','selectionProcess','applyLink','notificationLink','type','isNew','status'];
+const downloadCsvRows = (headers, rows, filename) => {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [headers.join(',')];
-  jobsData.forEach(row => {
+  rows.forEach(row => {
     lines.push(headers.map(h => esc(row[h])).join(','));
   });
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'examstack_jobs_template.csv';
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('📥 Downloaded examstack_jobs_template.csv!');
+  showToast(`📥 Downloaded ${filename}!`);
 };
 
 const openSheetSyncModal = () => {
   const currentUrl = localStorage.getItem('examstack-sheet-csv-url') || DEFAULT_SHEET_CSV_URL || '';
+  const currentEngUrl = localStorage.getItem('examstack-eng-sheet-csv-url') || DEFAULT_ENG_SHEET_CSV_URL || '';
   const modal = createModalOverlay(`
     <div class="job-modal tool-modal">
       <button class="modal-close" onclick="this.closest('.job-modal-overlay').remove()">&times;</button>
       <h2 class="modal-title">📊 Google Sheets Live Auto-Update</h2>
-      <p class="modal-org">Update vacancies, results & admit cards in Google Sheets — zero code editing needed!</p>
+      <p class="modal-org">Update Govt Jobs &amp; Engineering Notes/PYQs in Google Sheets — zero code editing needed!</p>
 
       <ol class="sync-steps-list">
         <li>Download the template CSV below and import it into <strong>Google Sheets</strong> (File → Import).</li>
         <li>In Google Sheets, click <strong>File → Share → Publish to web</strong> → Choose <strong>Comma-separated values (.csv)</strong> → Click <strong>Publish</strong> and copy the link.</li>
-        <li>Paste that Google Sheet link below to test immediately (or paste it into <code>DEFAULT_SHEET_CSV_URL</code> inside <code>script.js</code> once so every visitor sees your live updates!).</li>
+        <li>Paste that Google Sheet link below to test immediately (or set <code>DEFAULT_SHEET_CSV_URL</code> / <code>DEFAULT_ENG_SHEET_CSV_URL</code> in <code>script.js</code> for all visitors).</li>
       </ol>
 
       <div class="tool-field full">
-        <label for="sheet-url-input">Google Sheet CSV / Share URL</label>
+        <label for="sheet-url-input">1. Jobs / Results / Admit Cards Sheet CSV URL</label>
         <input type="url" id="sheet-url-input" class="tool-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" value="${currentUrl}">
       </div>
 
+      <div class="tool-action-row" style="margin-bottom:1.15rem;">
+        <button type="button" class="btn-primary" id="save-sync-btn">🔄 Sync Jobs Sheet</button>
+        <button type="button" class="btn-secondary" id="download-csv-btn">📥 Jobs CSV Template</button>
+        <button type="button" class="btn-secondary" id="reset-sync-btn">↩ Reset Jobs</button>
+      </div>
+
+      <div class="tool-field full">
+        <label for="eng-sheet-url-input">2. Engineering Stuff (Notes &amp; PYQs) Sheet CSV URL</label>
+        <input type="url" id="eng-sheet-url-input" class="tool-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=...&single=true&output=csv" value="${currentEngUrl}">
+      </div>
+
       <div class="tool-action-row">
-        <button type="button" class="btn-primary" id="save-sync-btn">🔄 Save & Sync Now</button>
-        <button type="button" class="btn-secondary" id="download-csv-btn">📥 Download CSV Template</button>
-        <button type="button" class="btn-secondary" id="reset-sync-btn">↩ Use Built-in Data</button>
+        <button type="button" class="btn-primary" id="save-eng-sync-btn">🔄 Sync Engineering Sheet</button>
+        <button type="button" class="btn-secondary" id="download-eng-csv-btn">📥 Engineering CSV Template</button>
       </div>
     </div>
   `);
 
-  modal.querySelector('#download-csv-btn').addEventListener('click', downloadCurrentDataAsCsv);
+  modal.querySelector('#download-csv-btn').addEventListener('click', () => {
+    downloadCsvRows(
+      ['id','title','organization','category','vacancies','lastDate','postedDate','examDate','ageLimit','qualification','fee','selectionProcess','applyLink','notificationLink','type','isNew','status'],
+      jobsData,
+      'examstack_jobs_template.csv'
+    );
+  });
+
+  modal.querySelector('#download-eng-csv-btn').addEventListener('click', () => {
+    downloadCsvRows(
+      ['id','title','subject','branch','resourceType','semesterOrExam','description','link','isNew'],
+      engineeringData,
+      'examstack_engineering_template.csv'
+    );
+  });
 
   modal.querySelector('#save-sync-btn').addEventListener('click', async () => {
     const raw = modal.querySelector('#sheet-url-input').value.trim();
-    if (!raw) {
-      showToast('⚠️ Please paste a Google Sheet CSV URL first.');
-      return;
-    }
+    if (!raw) { showToast('⚠️ Please paste a Jobs Google Sheet CSV URL first.'); return; }
     const normalized = normalizeGoogleSheetCsvUrl(raw);
     localStorage.setItem('examstack-sheet-csv-url', normalized);
     const ok = await syncFromGoogleSheet(normalized, false);
+    if (ok) modal.remove();
+  });
+
+  modal.querySelector('#save-eng-sync-btn').addEventListener('click', async () => {
+    const raw = modal.querySelector('#eng-sheet-url-input').value.trim();
+    if (!raw) { showToast('⚠️ Please paste an Engineering Sheet CSV URL first.'); return; }
+    const normalized = normalizeGoogleSheetCsvUrl(raw);
+    localStorage.setItem('examstack-eng-sheet-csv-url', normalized);
+    const ok = await syncEngineeringFromGoogleSheet(normalized, false);
     if (ok) modal.remove();
   });
 
@@ -1838,7 +2048,7 @@ const openSheetSyncModal = () => {
     localStorage.removeItem('examstack-sheet-csv-url');
     jobsData = [...fallbackJobsData];
     refreshAllUI();
-    showToast('↩ Reverted to built-in December 2026 data.');
+    showToast('↩ Reverted Jobs to built-in December 2026 data.');
     modal.remove();
   });
 };
@@ -1856,7 +2066,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   initCounterAnimations();
 
   // Attempt live Google Sheet sync if configured
-  await syncFromGoogleSheet(null, true);
+  await Promise.all([
+    syncFromGoogleSheet(null, true),
+    syncEngineeringFromGoogleSheet(null, true)
+  ]);
 });
 
 const applyCategorySelection = (category) => {
@@ -1879,6 +2092,7 @@ const applySearchQuery = (query, scrollToJobs = false) => {
   renderResults();
   renderAdmitCards();
   renderAnswerKeys();
+  renderEngineering();
   updateGlobalSearchBanner();
   initScrollAnimations();
 
@@ -1961,6 +2175,16 @@ const setupEventListeners = () => {
 
   document.querySelectorAll('[data-policy]').forEach(btn => {
     btn.addEventListener('click', () => openPolicyModal(btn.getAttribute('data-policy')));
+  });
+
+  document.querySelectorAll('.eng-tab').forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      document.querySelectorAll('.eng-tab').forEach(t => t.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      currentEngBranch = e.currentTarget.getAttribute('data-eng-branch');
+      renderEngineering();
+      initScrollAnimations();
+    });
   });
 
   document.querySelectorAll('.resource-tab').forEach(tab => {

@@ -275,7 +275,7 @@ button {
 .desktop-nav,
 .nav-desktop {
   display: flex;
-  gap: 1.25rem;
+  gap: 1.05rem;
   align-items: center;
   flex-wrap: nowrap;
 }
@@ -283,6 +283,8 @@ button {
 .nav-link {
   color: var(--text-secondary);
   font-weight: 500;
+  font-size: 0.94rem;
+  white-space: nowrap;
   position: relative;
   padding: 0.5rem 0;
 }
@@ -1981,6 +1983,131 @@ button {
 @media (max-width: 768px) {
   .resources-grid,
   .guides-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   Engineering Stuff Section (Notes, PYQs & Tech Prep)
+   ========================================================================== */
+.engineering-tabs {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 1.75rem;
+}
+
+.eng-tab {
+  padding: 0.5rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.eng-tab:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.eng-tab.active {
+  background: var(--gradient-primary);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.engineering-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.eng-card {
+  background: var(--glass-bg);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.9rem;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.eng-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.eng-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.eng-type-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(6, 182, 212, 0.14);
+  color: var(--color-accent);
+}
+
+.eng-branch-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--color-primary);
+}
+
+.eng-card h3 {
+  font-size: 1.05rem;
+  color: var(--text-primary);
+  margin: 0.4rem 0 0.25rem;
+  line-height: 1.35;
+}
+
+.eng-meta {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  margin-bottom: 0.4rem;
+}
+
+.eng-desc {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.eng-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1024px) {
+  .engineering-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .engineering-grid {
     grid-template-columns: 1fr;
   }
 }

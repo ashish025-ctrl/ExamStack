@@ -26,7 +26,13 @@
   </url>
   <url>
     <loc>https://ashish025-ctrl.github.io/ExamStack/#tools</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ashish025-ctrl.github.io/ExamStack/#engineering</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
