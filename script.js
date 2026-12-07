@@ -1907,17 +1907,17 @@ const openImageTool = (mode) => {
 };
 
 // ==========================================================================
-// Policy Modals & Google Sheet Sync Setup Modal
+// Policy & Advertise Modals
 // ==========================================================================
 const openPolicyModal = (policyKey) => {
   const contentMap = {
     about: {
       title: 'ℹ️ About ExamStack',
-      body: `<p><strong>ExamStack</strong> is a modern, fast, aspirant-first portal tracking Central and State Government job notifications, exam results, admit cards, and answer keys across SSC, Banking, Railways, Defence, Teaching, and State PSCs.</p><p style="margin-top:0.75rem;">Contact us at <strong>contact@examstack.com</strong> for corrections, feedback, or official partnerships.</p>`
+      body: `<p><strong>ExamStack</strong> is a modern, fast, aspirant-first portal tracking Central and State Government job notifications, exam results, admit cards, answer keys, and engineering notes across SSC, Banking, Railways, Defence, Teaching, GATE, and State PSCs.</p><p style="margin-top:0.75rem;">Contact us at <strong>contact@examstack.com</strong> for corrections, feedback, or official partnerships.</p>`
     },
     privacy: {
       title: '🔒 Privacy Policy — ExamStack',
-      body: `<p>ExamStack respects your privacy. We do not collect personal identity documents or sensitive login credentials. Bookmarks, theme preferences, and optional Google Sheet configuration are stored strictly locally in your browser's <code>localStorage</code>.</p><p style="margin-top:0.75rem;">When advertising partners (such as Google AdSense) or affiliate links (such as Amazon Associates) are active, third-party cookies may be used according to their respective privacy policies. External application links redirect directly to official Government of India portals.</p>`
+      body: `<p>ExamStack respects your privacy. We do not collect personal identity documents or sensitive login credentials. Saved bookmarks and theme preferences are stored strictly locally in your browser's <code>localStorage</code>.</p><p style="margin-top:0.75rem;">When advertising partners (such as Google AdSense) or affiliate links (such as Amazon Associates) are active, third-party cookies may be used according to their respective privacy policies. External application links redirect directly to official Government of India portals.</p>`
     },
     terms: {
       title: '📜 Terms of Service — ExamStack',
@@ -1944,113 +1944,15 @@ const openAdvertiseModal = () => {
   createModalOverlay(`
     <div class="job-modal tool-modal">
       <button class="modal-close" onclick="this.closest('.job-modal-overlay').remove()">&times;</button>
-      <h2 class="modal-title">📢 Monetization & Sponsorship Setup — ExamStack</h2>
-      <p class="modal-org">4 ways ExamStack generates income while staying fast & helpful for aspirants:</p>
+      <h2 class="modal-title">📢 Advertise &amp; Partner With ExamStack</h2>
+      <p class="modal-org">Reach Govt Exam &amp; Engineering aspirants across India:</p>
       <div class="tool-result-box">
-        <p><strong>1. Affiliate Books & Test Series (Active Today):</strong> Join <em>Amazon Associates</em> (affiliate-program.amazon.in) and set your Store ID in <code>AMAZON_AFFILIATE_TAG</code> inside <code>script.js</code>. Every book click automatically carries your tracking tag.</p>
-        <p style="margin-top:0.65rem;"><strong>2. Google AdSense (Custom Domain):</strong> Connect a custom domain (e.g., <code>examstack.in</code>) to your GitHub Pages repo, submit <code>sitemap.xml</code> in Google Search Console, and paste your AdSense script inside <code>index.html</code> (<code>ADSENSE</code> comment) &amp; the two banner slots.</p>
-        <p style="margin-top:0.65rem;"><strong>3. Direct Coaching Sponsors:</strong> Local institutes, YouTube channels, or ed-tech brands can sponsor the top/bottom banners via <strong>contact@examstack.com</strong>.</p>
-        <p style="margin-top:0.65rem;"><strong>4. Digital Notes / Mock Packs:</strong> Add a Razorpay Payment Link in the Recommended Resources cards to sell PDF study notes directly via UPI.</p>
+        <p><strong>Available Placements:</strong> Top Leaderboard Banner, Bottom Partner Banner, and Featured Course / Test Series Recommendations.</p>
+        <p style="margin-top:0.65rem;"><strong>Ideal For:</strong> Coaching Institutes, Test Series Platforms, Book Publishers, EdTech Apps &amp; Technical Workshops.</p>
+        <p style="margin-top:0.65rem;"><strong>Contact for Sponsorships:</strong> Email us at <strong>contact@examstack.com</strong> with your campaign details.</p>
       </div>
     </div>
   `);
-};
-
-const downloadCsvRows = (headers, rows, filename) => {
-  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = [headers.join(',')];
-  rows.forEach(row => {
-    lines.push(headers.map(h => esc(row[h])).join(','));
-  });
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast(`📥 Downloaded ${filename}!`);
-};
-
-const openSheetSyncModal = () => {
-  const currentUrl = localStorage.getItem('examstack-sheet-csv-url') || DEFAULT_SHEET_CSV_URL || '';
-  const currentEngUrl = localStorage.getItem('examstack-eng-sheet-csv-url') || DEFAULT_ENG_SHEET_CSV_URL || '';
-  const modal = createModalOverlay(`
-    <div class="job-modal tool-modal">
-      <button class="modal-close" onclick="this.closest('.job-modal-overlay').remove()">&times;</button>
-      <h2 class="modal-title">📊 Google Sheets Live Auto-Update</h2>
-      <p class="modal-org">Update Govt Jobs &amp; Engineering Notes/PYQs in Google Sheets — zero code editing needed!</p>
-
-      <ol class="sync-steps-list">
-        <li>Download the template CSV below and import it into <strong>Google Sheets</strong> (File → Import).</li>
-        <li>In Google Sheets, click <strong>File → Share → Publish to web</strong> → Choose <strong>Comma-separated values (.csv)</strong> → Click <strong>Publish</strong> and copy the link.</li>
-        <li>Paste that Google Sheet link below to test immediately (or set <code>DEFAULT_SHEET_CSV_URL</code> / <code>DEFAULT_ENG_SHEET_CSV_URL</code> in <code>script.js</code> for all visitors).</li>
-      </ol>
-
-      <div class="tool-field full">
-        <label for="sheet-url-input">1. Jobs / Results / Admit Cards Sheet CSV URL</label>
-        <input type="url" id="sheet-url-input" class="tool-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" value="${currentUrl}">
-      </div>
-
-      <div class="tool-action-row" style="margin-bottom:1.15rem;">
-        <button type="button" class="btn-primary" id="save-sync-btn">🔄 Sync Jobs Sheet</button>
-        <button type="button" class="btn-secondary" id="download-csv-btn">📥 Jobs CSV Template</button>
-        <button type="button" class="btn-secondary" id="reset-sync-btn">↩ Reset Jobs</button>
-      </div>
-
-      <div class="tool-field full">
-        <label for="eng-sheet-url-input">2. Engineering Stuff (Notes &amp; PYQs) Sheet CSV URL</label>
-        <input type="url" id="eng-sheet-url-input" class="tool-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=...&single=true&output=csv" value="${currentEngUrl}">
-      </div>
-
-      <div class="tool-action-row">
-        <button type="button" class="btn-primary" id="save-eng-sync-btn">🔄 Sync Engineering Sheet</button>
-        <button type="button" class="btn-secondary" id="download-eng-csv-btn">📥 Engineering CSV Template</button>
-      </div>
-    </div>
-  `);
-
-  modal.querySelector('#download-csv-btn').addEventListener('click', () => {
-    downloadCsvRows(
-      ['id','title','organization','category','vacancies','lastDate','postedDate','examDate','ageLimit','qualification','fee','selectionProcess','applyLink','notificationLink','type','isNew','status'],
-      jobsData,
-      'examstack_jobs_template.csv'
-    );
-  });
-
-  modal.querySelector('#download-eng-csv-btn').addEventListener('click', () => {
-    downloadCsvRows(
-      ['id','title','subject','branch','resourceType','semesterOrExam','description','link','isNew'],
-      engineeringData,
-      'examstack_engineering_template.csv'
-    );
-  });
-
-  modal.querySelector('#save-sync-btn').addEventListener('click', async () => {
-    const raw = modal.querySelector('#sheet-url-input').value.trim();
-    if (!raw) { showToast('⚠️ Please paste a Jobs Google Sheet CSV URL first.'); return; }
-    const normalized = normalizeGoogleSheetCsvUrl(raw);
-    localStorage.setItem('examstack-sheet-csv-url', normalized);
-    const ok = await syncFromGoogleSheet(normalized, false);
-    if (ok) modal.remove();
-  });
-
-  modal.querySelector('#save-eng-sync-btn').addEventListener('click', async () => {
-    const raw = modal.querySelector('#eng-sheet-url-input').value.trim();
-    if (!raw) { showToast('⚠️ Please paste an Engineering Sheet CSV URL first.'); return; }
-    const normalized = normalizeGoogleSheetCsvUrl(raw);
-    localStorage.setItem('examstack-eng-sheet-csv-url', normalized);
-    const ok = await syncEngineeringFromGoogleSheet(normalized, false);
-    if (ok) modal.remove();
-  });
-
-  modal.querySelector('#reset-sync-btn').addEventListener('click', () => {
-    localStorage.removeItem('examstack-sheet-csv-url');
-    jobsData = [...fallbackJobsData];
-    refreshAllUI();
-    showToast('↩ Reverted Jobs to built-in December 2026 data.');
-    modal.remove();
-  });
 };
 
 // ==========================================================================
@@ -2200,8 +2102,6 @@ const setupEventListeners = () => {
   document.querySelectorAll('.open-advertise-btn, #open-advertise-footer-btn').forEach(btn => {
     btn.addEventListener('click', openAdvertiseModal);
   });
-
-  document.getElementById('open-sheet-sync-btn')?.addEventListener('click', openSheetSyncModal);
 
   // Dark/Light Mode Toggle
   const themeToggle = document.getElementById('theme-toggle');
